@@ -7,6 +7,7 @@ namespace AssoConnect\PHPDateBundle\Translatable;
 use AssoConnect\PHPDate\AbsoluteDate;
 use DateTimeZone;
 use IntlDateFormatter;
+use IntlDatePatternGenerator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -42,7 +43,7 @@ class AbsoluteDateTranslatable implements TranslatableInterface
 
         $key = implode('.', [$locale, $this->dateType, $this->pattern]);
         if (!isset(self::$formatters[$key])) {
-            self::$formatters[$key] = new IntlDateFormatter(
+            $formatter = new IntlDateFormatter(
                 $locale,
                 $this->dateType,
                 IntlDateFormatter::NONE,
@@ -51,16 +52,14 @@ class AbsoluteDateTranslatable implements TranslatableInterface
                 $this->pattern
             );
 
-            if (false !== strpos($locale, '_US')) {
-                //A more used format
-                $pattern = self::$formatters[$key]->getPattern();
-                $pattern = str_replace(
-                    ['yy', 'M', 'd'],
-                    ['y', 'MM', 'dd'],
-                    $pattern !== false ? $pattern : AbsoluteDate::DEFAULT_DATE_FORMAT
-                );
-                self::$formatters[$key]->setPattern($pattern);
+            if (IntlDateFormatter::SHORT === $this->dateType && '' === $this->pattern) {
+                $pattern = $this->buildShortPattern($locale);
+                if (null !== $pattern) {
+                    $formatter->setPattern($pattern);
+                }
             }
+
+            self::$formatters[$key] = $formatter;
         }
 
         $formatted = self::$formatters[$key]->format($this->absoluteDate->startsAt($this->timezone));
@@ -70,5 +69,20 @@ class AbsoluteDateTranslatable implements TranslatableInterface
         }
 
         return $formatted;
+    }
+
+    /**
+     * 2-digit day and month, 4-digit year, in the locale's order and separators;
+     * null keeps ICU's short pattern when the generator rejects the locale (e.g. fr_FR@euro)
+     */
+    private function buildShortPattern(string $locale): ?string
+    {
+        try {
+            $pattern = (new IntlDatePatternGenerator($locale))->getBestPattern('ddMMyyyy');
+        } catch (\IntlException) {
+            return null;
+        }
+
+        return false === $pattern ? null : $pattern;
     }
 }
