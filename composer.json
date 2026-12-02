@@ -23,10 +23,10 @@
         "ext-intl": "*",
         "php": "^8.5",
         "symfony/framework-bundle": "^7.0|^8.0",
-        "assoconnect/php-date": "^2.11",
-        "doctrine/dbal": "^3.6|^4.0",
-        "symfony/serializer": "^7.0|^8.0",
-        "twig/twig": "^3",
+        "assoconnect/php-date": "^2.15",
+        "doctrine/dbal": "^4.0",
+        "symfony/serializer": "^7.4.24|^8.0",
+        "twig/twig": "^3.31.1",
         "symfony/clock": "^7.3|^8.0"
     },
     "config": {
