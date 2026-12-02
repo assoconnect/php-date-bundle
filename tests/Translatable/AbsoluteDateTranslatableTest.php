@@ -51,6 +51,16 @@ class AbsoluteDateTranslatableTest extends TestCase
         self::assertSame($expected, $translatable->trans(self::createStub(TranslatorInterface::class), $locale));
     }
 
+    public function testShortFormatFallsBackToIcuPatternWhenGeneratorRejectsLocale(): void
+    {
+        $translator = self::createStub(TranslatorInterface::class);
+        $translatable = new AbsoluteDateTranslatable(new AbsoluteDate('2027-02-27'), \IntlDateFormatter::SHORT);
+
+        // IntlDatePatternGenerator throws on fr_FR@euro while IntlDateFormatter accepts it
+        self::assertSame('27/02/2027', $translatable->trans($translator, 'fr_FR@euro'));
+        self::assertSame('27/02/2027', $translatable->trans($translator, 'fr_FR@euro'));
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */
