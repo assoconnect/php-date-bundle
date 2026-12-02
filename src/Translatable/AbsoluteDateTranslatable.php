@@ -60,6 +60,16 @@ class AbsoluteDateTranslatable implements TranslatableInterface
                     $pattern !== false ? $pattern : AbsoluteDate::DEFAULT_DATE_FORMAT
                 );
                 self::$formatters[$key]->setPattern($pattern);
+            } elseif (
+                IntlDateFormatter::SHORT === $this->dateType
+                && '' === $this->pattern
+                && 1 === preg_match('/^(es(_|$)|en$)/', $locale)
+            ) {
+                // 2-digit day and month, 4-digit year
+                $pattern = (string) self::$formatters[$key]->getPattern();
+                self::$formatters[$key]->setPattern(
+                    (string) preg_replace(['/y+/', '/M+/', '/d+/'], ['y', 'MM', 'dd'], $pattern)
+                );
             }
         }
 
