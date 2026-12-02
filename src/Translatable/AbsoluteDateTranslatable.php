@@ -63,7 +63,7 @@ class AbsoluteDateTranslatable implements TranslatableInterface
             } elseif (
                 IntlDateFormatter::SHORT === $this->dateType
                 && '' === $this->pattern
-                && 1 === preg_match('/^(es(_|$)|en$)/', $locale)
+                && 1 === preg_match('/^(?:es(?:_.+)?|en)$/', $locale)
             ) {
                 // 2-digit day and month, 4-digit year
                 $pattern = (string) self::$formatters[$key]->getPattern();
