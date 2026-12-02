@@ -13,7 +13,7 @@ class AbsoluteDateTranslatableTest extends TestCase
 {
     public function testTransWorks(): void
     {
-        $translator = $this->createMock(TranslatorInterface::class);
+        $translator = self::createStub(TranslatorInterface::class);
 
         $date = new AbsoluteDate('1987-09-07');
 
@@ -27,17 +27,20 @@ class AbsoluteDateTranslatableTest extends TestCase
      */
     public static function provideShortFormat(): iterable
     {
+        yield 'fr' => ['2027-02-27', 'fr', '27/02/2027'];
+        yield 'fr_FR' => ['2027-02-27', 'fr_FR', '27/02/2027'];
+        yield 'en_US' => ['2027-02-27', 'en_US', '02/27/2027'];
+        yield 'en' => ['2027-02-27', 'en', '02/27/2027'];
+        yield 'en_GB' => ['2027-02-27', 'en_GB', '27/02/2027'];
         yield 'es' => ['2027-02-27', 'es', '27/02/2027'];
+        yield 'es_ES' => ['2027-02-27', 'es_ES', '27/02/2027'];
+        yield 'es_MX' => ['2027-02-27', 'es_MX', '27/02/2027'];
+        yield 'es_CL dash separator' => ['2027-02-27', 'es_CL', '27-02-2027'];
+        yield 'de dot separator' => ['2027-02-27', 'de', '27.02.2027'];
+        yield 'nl dash separator' => ['2027-02-27', 'nl', '27-02-2027'];
+        yield 'it' => ['2027-02-27', 'it', '27/02/2027'];
         yield 'es single-digit day and month' => ['2027-03-05', 'es', '05/03/2027'];
-        yield 'es_ES' => ['2027-03-05', 'es_ES', '05/03/2027'];
-        yield 'es_MX already padded' => ['2027-03-05', 'es_MX', '05/03/2027'];
-        yield 'es_CL dash separator' => ['2027-03-05', 'es_CL', '05-03-2027'];
-        yield 'en' => ['2027-07-15', 'en', '07/15/2027'];
-        yield 'en_US' => ['2027-03-05', 'en_US', '03/05/2027'];
-        yield 'fr' => ['2027-03-05', 'fr', '05/03/2027'];
-        yield 'fr_FR' => ['2027-03-05', 'fr_FR', '05/03/2027'];
-        yield 'en_AU untouched' => ['2027-03-05', 'en_AU', '5/3/27'];
-        yield 'esu is not Spanish' => ['2027-03-05', 'esu', '3/5/27'];
+        yield 'en_US single-digit day and month' => ['2027-03-05', 'en_US', '03/05/2027'];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('provideShortFormat')]
@@ -48,18 +51,41 @@ class AbsoluteDateTranslatableTest extends TestCase
         self::assertSame($expected, $translatable->trans(self::createStub(TranslatorInterface::class), $locale));
     }
 
-    public function testExplicitPatternWinsForSpanish(): void
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideExplicitPattern(): iterable
     {
-        $date = new AbsoluteDate('2027-03-05');
-        $translatable = new AbsoluteDateTranslatable($date, \IntlDateFormatter::SHORT, 'd/M/yy');
-
-        self::assertSame('5/3/27', $translatable->trans(self::createStub(TranslatorInterface::class), 'es'));
+        yield 'es' => ['es', '2027-02-27'];
+        yield 'en_US' => ['en_US', '2027-02-27'];
     }
 
-    public function testOtherDateTypesAreUntouchedForSpanish(): void
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideExplicitPattern')]
+    public function testExplicitPatternWins(string $locale, string $expected): void
+    {
+        $translatable = new AbsoluteDateTranslatable(
+            new AbsoluteDate('2027-02-27'),
+            \IntlDateFormatter::SHORT,
+            'yyyy-MM-dd'
+        );
+
+        self::assertSame($expected, $translatable->trans(self::createStub(TranslatorInterface::class), $locale));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideMediumFormat(): iterable
+    {
+        yield 'es' => ['es', '5 mar 2027'];
+        yield 'en_US' => ['en_US', 'Mar 5, 2027'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideMediumFormat')]
+    public function testMediumFormatKeepsIcuPattern(string $locale, string $expected): void
     {
         $translatable = new AbsoluteDateTranslatable(new AbsoluteDate('2027-03-05'), \IntlDateFormatter::MEDIUM);
 
-        self::assertSame('5 mar 2027', $translatable->trans(self::createStub(TranslatorInterface::class), 'es'));
+        self::assertSame($expected, $translatable->trans(self::createStub(TranslatorInterface::class), $locale));
     }
 }

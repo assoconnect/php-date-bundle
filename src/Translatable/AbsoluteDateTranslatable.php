@@ -7,6 +7,7 @@ namespace AssoConnect\PHPDateBundle\Translatable;
 use AssoConnect\PHPDate\AbsoluteDate;
 use DateTimeZone;
 use IntlDateFormatter;
+use IntlDatePatternGenerator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -51,25 +52,12 @@ class AbsoluteDateTranslatable implements TranslatableInterface
                 $this->pattern
             );
 
-            if (false !== strpos($locale, '_US')) {
-                //A more used format
-                $pattern = self::$formatters[$key]->getPattern();
-                $pattern = str_replace(
-                    ['yy', 'M', 'd'],
-                    ['y', 'MM', 'dd'],
-                    $pattern !== false ? $pattern : AbsoluteDate::DEFAULT_DATE_FORMAT
-                );
-                self::$formatters[$key]->setPattern($pattern);
-            } elseif (
-                IntlDateFormatter::SHORT === $this->dateType
-                && '' === $this->pattern
-                && 1 === preg_match('/^(?:es(?:_.+)?|en)$/', $locale)
-            ) {
-                // 2-digit day and month, 4-digit year
-                $pattern = (string) self::$formatters[$key]->getPattern();
-                self::$formatters[$key]->setPattern(
-                    (string) preg_replace(['/y+/', '/M+/', '/d+/'], ['y', 'MM', 'dd'], $pattern)
-                );
+            if (IntlDateFormatter::SHORT === $this->dateType && '' === $this->pattern) {
+                // 2-digit day and month, 4-digit year, in the locale's order and separators
+                $pattern = (new IntlDatePatternGenerator($locale))->getBestPattern('ddMMyyyy');
+                if (false !== $pattern) {
+                    self::$formatters[$key]->setPattern($pattern);
+                }
             }
         }
 
